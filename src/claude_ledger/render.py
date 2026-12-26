@@ -469,6 +469,17 @@ def _md_summary(ledger: "Ledger") -> List[str]:
     return _md_list(pairs)
 
 
+def tips_markdown(ledger: "Ledger", tips: List["Tip"]) -> str:
+    lines = _md_header(ledger) + [""]
+    if tips:
+        rows = [[tip.title, tip.detail, money(tip.saving), tip.fix] for tip in tips]
+        lines.append(md_table(["Tip", "Measurement", "Estimated savings", "Fix"], rows, ["l", "l", "r", "l"]))
+        lines += ["", "Estimates can overlap. Do not add them together."]
+    else:
+        lines.append("No savings advice: nothing in this usage stands out as wasteful.")
+    return "\n".join(lines) + "\n"
+
+
 def report_markdown(ledger: "Ledger", by: str, top: Optional[int]) -> str:
     rows = ledger.breakdown(by)
     limit = DEFAULT_TABLE_ROWS if top is None else top

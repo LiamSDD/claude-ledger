@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `tips --markdown` prints a table of measurements, estimated savings and suggested fixes.
+
 ### Fixed
 
 - Match daily terminal and Markdown header dates to the displayed rows, including windows extending past the last day of usage.
