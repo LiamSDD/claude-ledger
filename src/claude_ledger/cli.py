@@ -26,6 +26,7 @@ from .render import (
     sessions_markdown,
     supports_unicode,
     tips_csv,
+    tips_markdown,
     use_color,
 )
 from .report import DIMENSIONS, Filters, Ledger, build_ledger, parse_when
@@ -47,13 +48,12 @@ def _non_negative(value: str) -> int:
     return number
 
 
-def _formats(markdown: bool) -> argparse.ArgumentParser:
+def _formats() -> argparse.ArgumentParser:
     parent = argparse.ArgumentParser(add_help=False)
     fmt = parent.add_mutually_exclusive_group()
     fmt.add_argument("--json", action="store_true", help="machine-readable JSON output")
     fmt.add_argument("--csv", action="store_true", help="CSV output")
-    if markdown:
-        fmt.add_argument("--markdown", action="store_true", help="GitHub-flavoured Markdown tables for pull requests, issues and chat")
+    fmt.add_argument("--markdown", action="store_true", help="GitHub-flavoured Markdown tables for pull requests, issues and chat")
     return parent
 
 
@@ -64,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--project", metavar="PATH|NAME", help="only count one project, by path, folder name or directory name")
     common.add_argument("--until", metavar="WHEN", help="end of the window: 24h, 7d, today, YYYY-MM-DD (inclusive) or YYYY-MM-DDTHH:MM")
     common.add_argument("--utc", action="store_true", help="group days and show times in UTC instead of local time")
-    tables = [common, _formats(True)]
+    tables = [common, _formats()]
 
     parser = argparse.ArgumentParser(prog="claude-ledger", description=TAGLINE + " Reads local Claude Code transcripts; never sends anything anywhere.")
     parser.add_argument("--version", action="version", version=f"claude-ledger {__version__}")
@@ -82,7 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
     sessions.add_argument("--since", metavar="WHEN", help="start of the window")
     sessions.add_argument("--top", type=_non_negative, metavar="N", default=10, help="number of sessions (default: 10, 0 = all)")
 
-    tips = sub.add_parser("tips", parents=[common, _formats(False)], help="savings advice backed by your numbers")
+    tips = sub.add_parser("tips", parents=tables, help="savings advice backed by your numbers")
     tips.add_argument("--since", metavar="WHEN", help="start of the window")
     return parser
 
@@ -120,7 +120,9 @@ def _filters(args: argparse.Namespace, parser: argparse.ArgumentParser, now: dat
 
 
 def _output(args: argparse.Namespace, ledger: Ledger, style: Style, unicode: bool) -> str:
-    if getattr(args, "markdown", False):
+    if args.markdown:
+        if args.command == "tips":
+            return tips_markdown(ledger, build_tips(ledger))
         if args.command == "daily":
             return daily_markdown(ledger)
         if args.command == "sessions":

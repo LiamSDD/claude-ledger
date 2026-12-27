@@ -2,6 +2,7 @@ import pytest
 
 from claude_ledger.cli import main
 from claude_ledger.render import md_cell, md_table
+from claude_ledger.tips import Tip
 
 
 def run(capsys, *args):
@@ -84,13 +85,34 @@ def test_sessions_markdown(capsys, fixtures_dir):
 
 
 @pytest.mark.parametrize("other", ["--json", "--csv"])
-def test_markdown_is_exclusive_with_other_formats(fixtures_dir, other):
+@pytest.mark.parametrize("command", ["report", "tips"])
+def test_markdown_is_exclusive_with_other_formats(fixtures_dir, other, command):
     with pytest.raises(SystemExit) as exc:
-        main(["--dir", fixtures_dir, "--markdown", other])
+        main([command, "--dir", fixtures_dir, "--markdown", other])
     assert exc.value.code == 2
 
 
-def test_markdown_is_not_offered_for_tips(fixtures_dir):
-    with pytest.raises(SystemExit) as exc:
-        main(["tips", "--dir", fixtures_dir, "--markdown"])
-    assert exc.value.code == 2
+def test_tips_markdown(capsys, fixtures_dir):
+    code, out, _ = run(capsys, "tips", "--dir", fixtures_dir, "--utc", "--markdown")
+    assert code == 0
+    assert out.startswith("## Claude Code usage\n")
+    rows = table_rows(out, "Tip")
+    assert "Long sessions without compaction" in rows[2]
+    assert "peak 200.0k" in rows[2]
+    assert "$0.05" in rows[2]
+    assert "Run /compact" in rows[2]
+    assert "Large tool outputs in context" in rows[3]
+
+
+def test_tips_escape_markdown(capsys, fixtures_dir, monkeypatch):
+    tip = Tip("demo", "A|B", "a*b", "fix_it", 1.25)
+    monkeypatch.setattr("claude_ledger.cli.build_tips", lambda ledger: [tip])
+    _, out, _ = run(capsys, "tips", "--dir", fixtures_dir, "--markdown")
+    assert table_rows(out, "Tip")[2] == r"| A\|B | a\*b | $1.25 | fix\_it |"
+
+
+def test_no_tips_markdown(capsys, fixtures_dir):
+    code, out, _ = run(capsys, "tips", "--dir", fixtures_dir, "--utc", "--since", "2026-11-03", "--until", "2026-11-03", "--markdown")
+    assert code == 0
+    assert "No savings advice" in out
+    assert "| Tip |" not in out

@@ -4,7 +4,7 @@
 
 <a href="https://github.com/LiamSDD/LiamSDD/blob/main/assets/demos/claude-ledger-demo.mp4"><img src="https://raw.githubusercontent.com/LiamSDD/LiamSDD/main/assets/demos/claude-ledger-loop.gif" alt="claude-ledger demo: savings tips with their dollar impact, from sample transcripts" width="100%"></a>
 
-[![Python](https://img.shields.io/badge/python-3.9%2B-334155)](pyproject.toml) [![Dependencies](https://img.shields.io/badge/dependencies-0-16a34a)](pyproject.toml) [![License](https://img.shields.io/badge/license-MIT-334155)](LICENSE) [![Tests](https://img.shields.io/badge/tests-145%20passing-16a34a)](tests)
+[![Python](https://img.shields.io/badge/python-3.9%2B-334155)](pyproject.toml) [![Dependencies](https://img.shields.io/badge/dependencies-0-16a34a)](pyproject.toml) [![License](https://img.shields.io/badge/license-MIT-334155)](LICENSE) [![Tests](https://img.shields.io/badge/tests-149%20passing-16a34a)](tests)
 
 ## Why
 
@@ -90,14 +90,14 @@ Tables show the top 20 rows; `--top N` changes that and `--top 0` shows everythi
 | `--prices FILE` | Override or extend the bundled price table (see below) |
 | `--utc` | Group days and show times in UTC instead of local time |
 | `--json` / `--csv` | Machine-readable output instead of tables |
-| `--markdown` | GitHub-flavoured Markdown tables for pull requests, issues and chat (`report`, `daily` and `sessions`) |
+| `--markdown` | GitHub-flavoured Markdown tables for pull requests, issues and chat (all four commands) |
 | `--version` | Print the version |
 
 Transcripts are read from `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` when `CLAUDE_CONFIG_DIR` is set. Subfolders are scanned, so subagent transcripts are included.
 
 ### Tips
 
-A tip appears only when the data supports it and its impact is at least one cent.
+A tip appears only when the data supports it and its impact is at least one cent. Use `claude-ledger tips --markdown` to share the measurement, estimated savings and suggested fix for each tip. If no tips qualify, the output says so.
 
 | Tip | Fires when | Estimated impact |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ The impacts overlap, so treat them as a ranking, not a sum.
 
 - Colour only when stdout is a terminal and `NO_COLOR` is not set.
 - `--json` and `--csv` give stable output with raw token counts. An unpriced model has `"cost_usd": null` in JSON and an empty cost in CSV.
-- `--markdown` (`report`, `daily`, `sessions`) prints a heading, totals as bullets and the table as GFM. It excludes `--json` and `--csv`, keeps the same row limits, escapes Markdown control characters, and `daily` leaves out the bar chart.
+- `--markdown` prints a heading and a GitHub-flavoured table. `report`, `daily` and `sessions` include totals as bullets. `daily` leaves out the bar chart. `tips` shows one row per suggestion. This format excludes `--json` and `--csv`, keeps the same row limits and escapes Markdown control characters.
 
 ```bash
 claude-ledger --since 30d --by project --csv > spend.csv
