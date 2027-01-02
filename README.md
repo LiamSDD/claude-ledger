@@ -27,10 +27,10 @@ Also works with `pip install git+https://github.com/LiamSDD/claude-ledger` or `p
 
 ## Example
 
-Real output, from the synthetic transcripts in [`tests/fixtures`](tests/fixtures):
+Real output, from the synthetic transcripts in [`tests/fixtures`](tests/fixtures). Run these example commands from the repository root after the [development setup](#development). `--utc` makes dates and times reproducible regardless of your local time zone:
 
 ```text
-$ claude-ledger
+$ claude-ledger report --dir tests/fixtures/projects --utc
 Claude Code usage  2026-11-01 to 2026-11-05, 4 sessions, 6 transcript files
 
   Estimated cost  $1.54*
@@ -124,6 +124,7 @@ claude-ledger sessions --top 2 --markdown | pbcopy
 <summary><b>Sample <code>daily</code> and <code>--markdown</code> output</b></summary>
 
 ```text
+$ claude-ledger daily --since 2026-11-01 --until 2026-11-05 --dir tests/fixtures/projects --utc
 Claude Code usage  2026-11-01 to 2026-11-05, 4 sessions, 6 transcript files
 
 Day          Requests   Tokens     Cost   Spend
@@ -136,6 +137,12 @@ Day          Requests   Tokens     Cost   Spend
 Total              14     1.1M   $1.54*
 
   4 active day(s), average $0.39 per active day, peak $0.88
+
+* Costs exclude 1 request on models with no known price: mystery-model-1. Add them with --prices FILE.
+```
+
+```bash
+claude-ledger sessions --top 2 --markdown --dir tests/fixtures/projects --utc
 ```
 
 ```markdown
